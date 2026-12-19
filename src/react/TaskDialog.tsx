@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
+import { useEffect, useRef, useState, type FormEvent, type MouseEvent, type ReactNode } from "react";
 import {
   PRIORITIES,
   TASK_STATUSES,
@@ -8,10 +8,18 @@ import {
   type TemplateFields,
 } from "../shared";
 import { PRIORITY_LABELS, STATUS_LABELS } from "./labels";
+import { isUnchanged } from "./taskEdits";
 import TemplatePicker from "./TemplatePicker";
+import RichTextEditor from "./RichTextEditor";
+import TaskComments from "./TaskComments";
+import TaskSubtasks from "./TaskSubtasks";
 
 type Props = {
   heading: string;
+  taskId?: number; // shows the task's comments; missing for a new task
+  asPage?: boolean;
+  projectId?: number; // the project the task is in, or is going into
+  onSubtasksChanged?: () => void;
   submitLabel: string;
   initial: TaskFields;
   onSubmit: (fields: TaskFields) => Promise<boolean>; // false if saving failed
@@ -22,11 +30,12 @@ type Props = {
   onEditTemplate?: (templateId: number) => void; // adds the row for using and saving templates
 };
 
-const field = "mt-1 w-full rounded border border-gray-300 px-3 py-2";
+const field = "mt-1 w-full rounded-md border border-gray-300 px-3 py-2";
 
-// A pop-up window with everything about a task, used both to create one and to edit one.
+// Everything about a task, used to create one and to edit one. It is a pop-up window,
+// or with asPage, part of a page.
 export default function TaskDialog(props: Props) {
-  const { heading, submitLabel, initial, onSubmit, onClose, onDelete, extraField, allowAnother, onEditTemplate } = props;
+  const { heading, taskId, asPage, projectId, onSubtasksChanged, submitLabel, initial, onSubmit, onClose, onDelete, extraField, allowAnother, onEditTemplate } = props;
   const dialog = useRef<HTMLDialogElement>(null);
   const [fields, setFields] = useState(initial);
   const [saving, setSaving] = useState(false);
@@ -34,15 +43,18 @@ export default function TaskDialog(props: Props) {
   const [confirmingDelete, setConfirmingDelete] = useState(false);
   const [another, setAnother] = useState(false); // stay open for the next task?
   const [createdTitle, setCreatedTitle] = useState(""); // the task just added, when staying open
+  const [savedNote, setSavedNote] = useState(false); // on a page, which stays open
   const titleInput = useRef<HTMLInputElement>(null);
   const [template, setTemplate] = useState<TemplateFields | null>(null); // the one in use
 
   useEffect(() => {
-    if (!dialog.current?.open) dialog.current?.showModal();
+    if (!dialog.current) return; // a page is left as it is
+    if (!dialog.current.open) dialog.current.showModal();
     titleInput.current?.focus(); // start typing the title, not choosing a template
   }, []);
 
   function set(changes: Partial<TaskFields>) {
+    setSavedNote(false);
     setFields((current) => ({ ...current, ...changes }));
   }
 
@@ -54,6 +66,24 @@ export default function TaskDialog(props: Props) {
   // Closing this way (rather than just removing it) returns focus to where you were.
   function close() {
     dialog.current?.close();
+  }
+
+  // Goes to a task's page, saving any changes first.
+  async function openTask(task: string) {
+    if (!isUnchanged(initial, fields)) {
+      if (!fields.title.trim()) return setFailure("Give the task a title.");
+      if (!(await onSubmit(fields))) return setFailure("Could not save the task.");
+    }
+    close();
+    location.hash = `task/${task}`;
+  }
+
+  // A plain click on "Open as page". Other clicks, such as Ctrl+click to open a
+  // new tab, are left to the browser.
+  function openPage(event: MouseEvent) {
+    if (event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    void openTask(heading);
   }
 
   async function submit(event: FormEvent) {
@@ -70,7 +100,8 @@ export default function TaskDialog(props: Props) {
       setCreatedTitle(fields.title.trim());
       setFields({ ...initial, ...template });
       titleInput.current?.focus();
-    } else close();
+    } else if (asPage) setSavedNote(true);
+    else close();
   }
 
   async function remove() {
@@ -79,22 +110,41 @@ export default function TaskDialog(props: Props) {
     setFailure("");
     const deleted = await onDelete();
     setSaving(false);
-    if (deleted) close();
+    if (deleted && asPage) onClose();
+    else if (deleted) close();
     else setFailure("Could not delete the task.");
   }
 
-  return (
-    // onClose also runs when Escape is pressed.
-    <dialog
-      ref={dialog}
-      onClose={onClose}
-      aria-labelledby="task-dialog-heading"
-      className="m-auto w-[min(48rem,calc(100vw-2rem))] rounded-lg p-6 shadow-xl backdrop:bg-black/40"
-    >
+  const content = (
+    <>
       <form onSubmit={submit} className="space-y-4">
-        <h2 id="task-dialog-heading" className="pr-10 text-lg font-semibold">
-          {heading}
-        </h2>
+        <div className="flex flex-wrap items-baseline gap-3 pr-10">
+          <h2 id="task-dialog-heading" className="text-lg font-semibold">
+            {heading}
+          </h2>
+          {taskId !== undefined && !asPage && (
+            <a
+              href={`#task/${heading}`}
+              aria-label="Open as page"
+              title="Open as page"
+              className="self-center rounded-md border border-gray-200 bg-gray-50 p-1.5 text-gray-900 hover:bg-gray-100"
+              onClick={openPage}
+            >
+              <svg
+                aria-hidden="true"
+                viewBox="0 0 24 24"
+                className="size-4"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              >
+                <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6M15 3h6v6M10 14 21 3" />
+              </svg>
+            </a>
+          )}
+        </div>
 
         {onEditTemplate && <TemplatePicker fields={fields} onApply={applyTemplate} onEdit={onEditTemplate} />}
 
@@ -105,17 +155,16 @@ export default function TaskDialog(props: Props) {
 
         {extraField}
 
-        <label className="block text-sm font-medium">
-          Description
-          <textarea
-            className={field}
-            rows={12}
-            value={fields.description}
-            onChange={(e) => set({ description: e.target.value })}
-          />
-        </label>
+        <RichTextEditor
+          label="Description"
+          projectId={projectId}
+          onOpenTask={taskId === undefined ? undefined : openTask}
+          className="h-40 md:h-72"
+          value={fields.description}
+          onChange={(description) => set({ description })}
+        />
 
-        <div className="flex flex-wrap gap-4">
+        <div className="grid grid-cols-2 gap-4 sm:flex sm:flex-wrap">
           <label className="block flex-1 text-sm font-medium">
             Status
             <select className={field} value={fields.status} onChange={(e) => set({ status: e.target.value as TaskStatus })}>
@@ -142,7 +191,7 @@ export default function TaskDialog(props: Props) {
             </select>
           </label>
 
-          <label className="block flex-1 text-sm font-medium">
+          <label className="col-span-2 block flex-1 text-sm font-medium">
             Due date
             <input
               type="date"
@@ -153,19 +202,24 @@ export default function TaskDialog(props: Props) {
           </label>
         </div>
 
-        {failure && <p className="text-sm text-red-600">{failure}</p>}
+        {failure && <p className="text-sm text-red-400">{failure}</p>}
+        {savedNote && (
+          <p role="status" className="text-sm text-green-400">
+            Saved.
+          </p>
+        )}
         {createdTitle && (
-          <p role="status" className="text-sm break-words text-green-700">
+          <p role="status" className="text-sm break-words text-green-400">
             Created "{createdTitle}".
           </p>
         )}
 
         {confirmingDelete ? (
           <div className="flex flex-wrap items-center justify-end gap-2">
-            <p className="flex-1 text-sm text-red-700">Delete this task? This cannot be undone.</p>
+            <p className="flex-1 text-sm text-red-400">Delete this task and any subtasks? This cannot be undone.</p>
             <button
               type="button"
-              className="rounded bg-red-600 px-4 py-2 text-white hover:bg-red-700 disabled:opacity-50"
+              className="rounded-md bg-red-600 px-4 py-2 text-white hover:bg-red-700 disabled:opacity-50"
               disabled={saving}
               onClick={remove}
             >
@@ -174,7 +228,7 @@ export default function TaskDialog(props: Props) {
             <button
               type="button"
               autoFocus
-              className="rounded px-4 py-2 hover:bg-gray-100"
+              className="rounded-md px-4 py-2 hover:bg-gray-100"
               onClick={() => setConfirmingDelete(false)}
             >
               Keep task
@@ -185,7 +239,7 @@ export default function TaskDialog(props: Props) {
             {onDelete && (
               <button
                 type="button"
-                className="rounded px-4 py-2 text-red-700 hover:bg-red-50"
+                className="rounded-md px-4 py-2 text-red-400 hover:bg-red-50"
                 onClick={() => setConfirmingDelete(true)}
               >
                 Delete
@@ -199,7 +253,7 @@ export default function TaskDialog(props: Props) {
                 </label>
               )}
               <button
-                className="rounded bg-blue-600 px-4 py-2 text-white hover:bg-blue-700 disabled:opacity-50"
+                className="rounded-md bg-blue-600 px-4 py-2 text-white hover:bg-blue-700 disabled:opacity-50"
                 disabled={saving || !fields.title.trim()}
               >
                 {submitLabel}
@@ -208,17 +262,47 @@ export default function TaskDialog(props: Props) {
           </div>
         )}
 
-        {/* Sits in the top corner, but comes last so that the title gets the cursor when the dialog opens. */}
-        <button
-          type="button"
-          aria-label="Close"
-          title="Close"
-          className="absolute top-4 right-4 rounded px-2 text-2xl leading-8 text-gray-500 hover:bg-gray-100 hover:text-gray-900"
-          onClick={close}
-        >
-          ×
-        </button>
+        {!asPage && (
+          <>
+            {/* Sits in the top corner, but comes last so that the title gets the cursor when the dialog opens. */}
+            <button
+              type="button"
+              aria-label="Close"
+              title="Close"
+              className="absolute top-4 right-4 rounded-md px-2 text-2xl leading-8 text-gray-500 hover:bg-gray-100 hover:text-gray-900"
+              onClick={close}
+            >
+              ×
+            </button>
+          </>
+        )}
       </form>
+
+      {/* Outside the form, as subtasks and comments are saved on their own. */}
+      {taskId !== undefined && projectId !== undefined && (
+        <TaskSubtasks
+          taskId={taskId}
+          projectId={projectId}
+          projectKey={heading.split("-")[0]}
+          onOpenTask={openTask}
+          onChanged={onSubtasksChanged}
+        />
+      )}
+      {taskId !== undefined && <TaskComments taskId={taskId} projectId={projectId} onOpenTask={openTask} />}
+    </>
+  );
+
+  if (asPage) return <div className="max-w-3xl">{content}</div>;
+
+  return (
+    // onClose also runs when Escape is pressed.
+    <dialog
+      ref={dialog}
+      onClose={onClose}
+      aria-labelledby="task-dialog-heading"
+      className="m-auto w-[min(48rem,calc(100vw-2rem))] rounded-lg p-6 shadow-xl backdrop:bg-black/70"
+    >
+      {content}
     </dialog>
   );
 }

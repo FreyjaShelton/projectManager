@@ -4,7 +4,7 @@ A project management app in the realm of Asana and Jira, for planning work, trac
 
 ## Status
 
-Just getting started. The app runs locally. You can add, rename and delete projects and their tasks, and set each task to To do, In progress or Done. Deleting a project also deletes its tasks. Each project has a key, such as JAP (rename or delete a project, or change its key, from the three-dot menu that appears when you hover over it), and its tasks are numbered in the order they are created (JAP-1, JAP-2...). A deleted task's number is not used again. Tasks can be shown as a table (name with its key, priority, due date, status, created and updated) or as a board, where you drag a card by its title to another column. Each task also has a priority (Low, Medium or High), an optional due date and a description. The search box at the top finds tasks in all projects, and **Create task** next to it opens a pop-up where you choose the project and fill these in; tick **Create another** to keep it open for the next task. Templates fill in a title, description and priority: save one with **Save as template** in that pop-up, then pick it from the **Template** list, where **Edit template** opens it on its own page. The **Templates** page, linked at the top, is for creating, editing and deleting them. Clicking a task opens the same pop-up to change or delete it. New projects are added with **+ New project** under the project list. Unfinished tasks past their due date are marked overdue. A project's tasks can be filtered by search text (identifiers, titles and descriptions), status, priority and due date. Click a column header in the table to sort by it, and again to reverse the order. The **Sort by** menu does the same, covering when a task was added or last updated, title, due date, priority or status. The rest of the feature scope is still to be decided.
+Just getting started. The app runs locally. You can add, rename and delete projects and their tasks, and set each task to To do, In progress or Done. Deleting a project also deletes its tasks. Each project has a key, such as JAP (rename or delete a project, or change its key, from the three-dot menu that appears when you hover over it), and its tasks are numbered in the order they are created (JAP-1, JAP-2...). A deleted task's number is not used again. Tasks can be shown as a table (name with its key, priority, due date, status, created and updated) or as a board, where you drag a card by its title to another column. Each task also has a priority (Low, Medium or High), an optional due date and a description. Descriptions, in tasks and templates, have a formatting toolbar and are saved as Markdown. You can paste or drop images into them; these are kept in the database, and large ones are shrunk. Opening a task also shows its comments underneath, newest first or oldest first, where you can add and delete them. In a description or comment, `#` before a task's identifier, such as `#WEB-6`, links to that task. Typing `#` offers a list of tasks in the same project to pick from (in a template, which has no project, tasks from all of them). The search box at the top finds tasks in all projects, and **Create task** next to it opens a pop-up where you choose the project and fill these in; tick **Create another** to keep it open for the next task. A task can have subtasks, added from its pop-up or page; they are tasks with their own identifiers, and are deleted with their parent. Templates fill in a title, description and priority: save one with **Save as template** in that pop-up, then pick it from the **Template** list, where **Edit template** opens it on its own page. Projects and templates are listed in a sidebar, which the **☰** button hides or shows. Click the **Projects** or **Templates** heading to collapse that list. Pick a template there to edit or delete it, or **+ New template** to create one. Clicking a task opens the same pop-up to change or delete it. **Open as page** in that pop-up shows the task on a page of its own. The address shows what is open, such as `#project/WEB` or `#task/WEB-6`. New projects are added with **+ New project** under the list of projects. Unfinished tasks past their due date are marked overdue. A project's tasks can be filtered by search text (identifiers, titles and descriptions), status, priority and due date. Click a column header in the table to sort by it, and again to reverse the order. The **Sort by** menu does the same, covering when a task was added or last updated, title, due date, priority or status. The rest of the feature scope is still to be decided.
 
 This is a personal app: no one else is expected to use it.
 
@@ -18,6 +18,7 @@ Chosen to fit within Cloudflare's free tier.
 | Frontend | React with Vite |
 | Styling | Tailwind CSS with shadcn/ui |
 | Drag and drop | dnd-kit |
+| Rich text | Tiptap |
 | API | Hono on Cloudflare Workers |
 | Database | Cloudflare D1 (SQLite) |
 | Data access | Drizzle |
@@ -56,9 +57,34 @@ Then open http://localhost:5173.
 | `npm run db:migrate` | Applies migrations to the local database |
 | `npm run db:seed` | Adds the sample projects, tasks and templates in `seed.sql` to the local database |
 
-## Before deploying
+## Deploying
 
-Set up Cloudflare Access first, so that only your email can reach the app. The public `workers.dev` address is turned off in `wrangler.jsonc` until then. You will also need to create the D1 database and put its ID in that file.
+Not deployed yet. The app has no login of its own, so **set up Cloudflare Access before giving it a public address**, or anyone with the address could read and delete the data. The public `workers.dev` address is turned off in `wrangler.jsonc` until then.
+
+Where things stood on December 19, 2026: the production build and tests had not been run on the latest changes, and Wrangler had not been signed in to Cloudflare.
+
+### First
+
+1. Run `npm run build` and `npm test`.
+2. Commit and push any fixes to `main`.
+3. Create a free Cloudflare account, if you don't have one.
+
+### Then, from the computer
+
+1. Sign in, which opens a browser: `npx wrangler login`
+2. Create the database: `npx wrangler d1 create project-manager`
+3. Put the ID it prints in `wrangler.jsonc`, in place of the placeholder `database_id`.
+4. Create the tables: `npx wrangler d1 migrations apply DB --remote`
+5. Build and deploy: `npm run build`, then `npx wrangler deploy`. The app has no public address yet.
+6. In the Cloudflare dashboard, set up Access for the app, allowing only your email.
+7. In `wrangler.jsonc`, set `workers_dev` to `true` (leave `preview_urls` as `false`), then build and deploy again.
+8. Open the address in a private window and check that it asks you to sign in.
+
+The live database starts empty. Projects and tasks in the local database are not copied to it.
+
+### Or, without using the computer
+
+Cloudflare can deploy from the GitHub repo instead. Create the D1 database (`project-manager`) in the dashboard and put its ID in `wrangler.jsonc`, then push. Under Workers & Pages, import the repo with the build command `npm run build` and the deploy command `npx wrangler d1 migrations apply DB --remote && npx wrangler deploy`. If the deploy is not allowed to update the database, change its permissions. Then continue from step 6 above, pushing the change in step 7.
 
 ## Ideas for core features
 

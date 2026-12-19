@@ -1,5 +1,5 @@
 import { sql } from "drizzle-orm";
-import { integer, sqliteTable, text, uniqueIndex } from "drizzle-orm/sqlite-core";
+import { blob, index, integer, sqliteTable, text, uniqueIndex, type AnySQLiteColumn } from "drizzle-orm/sqlite-core";
 import { PRIORITIES, TASK_STATUSES } from "../shared";
 
 export const projects = sqliteTable(
@@ -27,6 +27,8 @@ export const tasks = sqliteTable(
     // 1, 2, 3... within a project. Set by a database trigger when a task is added
     // (see migrations/0003), so never set it yourself.
     number: integer("number").notNull().default(0),
+    // The task this is a subtask of. Subtasks are one level deep and are deleted with their parent.
+    parentId: integer("parent_id").references((): AnySQLiteColumn => tasks.id, { onDelete: "cascade" }),
     title: text("title").notNull(),
     status: text("status", { enum: TASK_STATUSES }).notNull().default("todo"),
     description: text("description").notNull().default(""),
@@ -41,7 +43,10 @@ export const tasks = sqliteTable(
       .$onUpdate(() => sql`CURRENT_TIMESTAMP`),
   },
   // Also lets one project's tasks be listed without scanning every task, as D1 counts rows read.
-  (table) => [uniqueIndex("tasks_project_number_unique").on(table.projectId, table.number)],
+  (table) => [
+    uniqueIndex("tasks_project_number_unique").on(table.projectId, table.number),
+    index("tasks_parent_index").on(table.parentId),
+  ],
 );
 
 // Saved starting points for new tasks. They are shared by all projects.
@@ -57,3 +62,24 @@ export const taskTemplates = sqliteTable(
   },
   (table) => [uniqueIndex("task_templates_name_unique").on(table.name)],
 );
+
+export const comments = sqliteTable(
+  "comments",
+  {
+    id: integer("id").primaryKey({ autoIncrement: true }),
+    taskId: integer("task_id")
+      .notNull()
+      .references(() => tasks.id, { onDelete: "cascade" }),
+    body: text("body").notNull(),
+    createdAt: text("created_at").notNull().default(sql`CURRENT_TIMESTAMP`),
+  },
+  (table) => [index("comments_task_index").on(table.taskId)],
+);
+
+// Pictures pasted into descriptions, which refer to them by address: /api/images/1.
+export const images = sqliteTable("images", {
+  id: integer("id").primaryKey({ autoIncrement: true }),
+  type: text("type").notNull(), // such as "image/png"
+  data: blob("data").notNull(),
+  createdAt: text("created_at").notNull().default(sql`CURRENT_TIMESTAMP`),
+});

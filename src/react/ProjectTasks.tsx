@@ -18,10 +18,11 @@ type Props = {
   project: Project;
   createdId: number | null; // the task added last, to say so if the filters hide it
   reloadCount: number; // goes up when tasks are changed from the top bar
+  onBack: () => void; // returns to the project list, on a phone
 };
 
 export default function ProjectTasks(props: Props) {
-  const { project, createdId, reloadCount } = props;
+  const { project, createdId, reloadCount, onBack } = props;
   const [tasks, setTasks] = useState<Task[] | null>(null); // null until loaded
   const [error, setError] = useState("");
   const [view, setView] = useState<View>(() => (localStorage.getItem("taskView") === "board" ? "board" : "list"));
@@ -53,11 +54,13 @@ export default function ProjectTasks(props: Props) {
     localStorage.setItem("taskView", next);
   }
 
-  useEffect(() => {
+  function loadTasks() {
     request<Task[]>("GET", `/api/projects/${project.id}/tasks`)
       .then(setTasks)
       .catch(() => setError("Could not load tasks."));
-  }, [project.id, reloadCount]);
+  }
+
+  useEffect(loadTasks, [project.id, reloadCount]);
 
   function updateTask(taskId: number, changes: Partial<Task>) {
     setTasks((current) => current?.map((t) => (t.id === taskId ? { ...t, ...changes } : t)) ?? null);
@@ -105,7 +108,7 @@ export default function ProjectTasks(props: Props) {
   async function deleteTask(taskId: number): Promise<boolean> {
     try {
       await request("DELETE", `/api/tasks/${taskId}`);
-      setTasks((current) => current?.filter((t) => t.id !== taskId) ?? null);
+      setTasks((current) => current?.filter((t) => t.id !== taskId && t.parentId !== taskId) ?? null);
       setError("");
       return true;
     } catch {
@@ -116,20 +119,24 @@ export default function ProjectTasks(props: Props) {
 
   return (
     <section aria-label={`Tasks in ${project.name}`} className="min-w-0">
-      <h2 className="mb-1 text-xl font-semibold break-words">{project.name}</h2>
+      <button type="button" className="mb-3 -ml-2 rounded-md px-2 py-1 text-blue-400 hover:bg-gray-100 md:hidden" onClick={onBack}>
+        ← Projects
+      </button>
+      <div className="mb-4 flex flex-wrap items-center gap-3">
+        <h2 className="text-2xl font-semibold break-words">{project.name}</h2>
+        <span className="rounded-md bg-gray-100 px-1.5 py-0.5 font-mono text-xs text-gray-600" title="Project key">
+          {project.key}
+        </span>
+      </div>
 
-      <p className="mb-4 text-sm text-gray-600">
-        Key <span className="rounded bg-gray-100 px-1.5 py-0.5 font-mono">{project.key}</span>
-      </p>
+      {error && <p className="mb-4 text-red-400">{error}</p>}
 
-      {error && <p className="mb-4 text-red-600">{error}</p>}
-
-      <div role="group" aria-label="View" className="mb-3 flex gap-1">
+      <div role="group" aria-label="View" className="mb-3 flex items-center gap-1 border-b border-gray-200 pb-3">
         {(Object.keys(VIEWS) as View[]).map((option) => (
           <button
             key={option}
             type="button"
-            className={`rounded px-3 py-1 text-sm ${view === option ? "bg-blue-100 font-medium" : "hover:bg-gray-100"}`}
+            className={`rounded-md px-3 py-1 text-sm ${view === option ? "bg-blue-100 font-medium" : "hover:bg-gray-100"}`}
             aria-pressed={view === option}
             onClick={() => chooseView(option)}
           >
@@ -138,10 +145,10 @@ export default function ProjectTasks(props: Props) {
         ))}
 
         {view === "list" && (
-          <label className="ml-auto flex items-center gap-2 text-sm text-gray-600">
+          <label className="ml-auto flex min-w-0 items-center gap-2 text-sm whitespace-nowrap text-gray-600">
             Sort by
             <select
-              className="rounded border border-gray-300 px-2 py-1 text-sm"
+              className="min-w-0 rounded-md border border-gray-300 px-2 py-1 text-sm"
               value={sort}
               onChange={(e) => chooseSort(e.target.value as SortKey)}
             >
@@ -173,6 +180,7 @@ export default function ProjectTasks(props: Props) {
       {view === "board" && shownTasks && (
         <TaskBoard
           tasks={shownTasks}
+          allTasks={tasks ?? []}
           projectKey={project.key}
           onStatusChange={changeStatus}
           onDetails={setDetailsId}
@@ -182,6 +190,7 @@ export default function ProjectTasks(props: Props) {
       {view === "list" && listTasks && (
         <TaskTable
           tasks={listTasks}
+          allTasks={tasks ?? []}
           projectKey={project.key}
           sort={sort}
           onSortChange={chooseSort}
@@ -195,6 +204,9 @@ export default function ProjectTasks(props: Props) {
       {detailsTask && (
         <TaskDialog
           key={detailsTask.id}
+          taskId={detailsTask.id}
+          projectId={project.id}
+          onSubtasksChanged={loadTasks}
           heading={taskKey(project.key, detailsTask.number)}
           submitLabel="Save"
           initial={toFields(detailsTask)}

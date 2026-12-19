@@ -1,1 +1,126 @@
 @import "tailwindcss";
+
+/* Dark theme. The grays run the other way round from Tailwind's: low numbers are
+   dark backgrounds and high numbers are light text. */
+@theme {
+  --color-gray-50: #171a21;
+  --color-gray-100: #222631;
+  --color-gray-200: #2a2f3b;
+  --color-gray-300: #3a4150;
+  --color-gray-400: #6f7889;
+  --color-gray-500: #969eae;
+  --color-gray-600: #b8bfcc;
+  --color-gray-900: #f3f4f6;
+
+  /* Tinted backgrounds, and the text on priority badges. */
+  --color-blue-50: #172238;
+  --color-blue-100: #1e3356;
+  --color-red-50: #331a1f;
+  --color-red-100: #4a1d24;
+  --color-red-800: #fecaca;
+  --color-amber-100: #44320f;
+  --color-amber-800: #fde68a;
+}
+
+@layer base {
+  :root {
+    color-scheme: dark; /* form controls, date pickers and scrollbars */
+  }
+
+  body,
+  dialog {
+    background-color: #0f1115;
+    color: var(--color-gray-900);
+  }
+
+  dialog {
+    background-color: var(--color-gray-50);
+    border: 1px solid var(--color-gray-300);
+  }
+
+  input,
+  select,
+  textarea {
+    background-color: var(--color-gray-50);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-blue-500);
+    outline-offset: 1px;
+  }
+}
+
+/* The description editor. Tailwind removes the usual look of lists, headings and so on. */
+.rich-text .ProseMirror {
+  min-height: 100%;
+  padding: 0.5rem 0.75rem;
+  outline: none;
+  overflow-wrap: anywhere;
+
+  p,
+  ul,
+  ol,
+  blockquote,
+  pre {
+    margin-block: 0.25rem;
+  }
+
+  p:empty::before {
+    content: "\00a0";
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    margin-block: 0.5rem 0.25rem;
+    font-size: 1.125rem;
+    font-weight: 600;
+  }
+
+  ul {
+    list-style: disc;
+    padding-left: 1.5rem;
+  }
+
+  ol {
+    list-style: decimal;
+    padding-left: 1.5rem;
+  }
+
+  blockquote {
+    border-left: 3px solid var(--color-gray-300);
+    padding-left: 0.75rem;
+    color: var(--color-gray-600);
+  }
+
+  code {
+    border-radius: 0.25rem;
+    background: var(--color-gray-100);
+    padding-inline: 0.25rem;
+    font-family: var(--font-mono);
+  }
+
+  pre {
+    border-radius: 0.375rem;
+    background: var(--color-gray-100);
+    padding: 0.5rem 0.75rem;
+    white-space: pre-wrap;
+  }
+
+  img {
+    max-width: 100%;
+    height: auto;
+    border-radius: 0.375rem;
+    margin-block: 0.5rem;
+  }
+
+  img.ProseMirror-selectednode {
+    outline: 2px solid var(--color-blue-500);
+  }
+
+  a {
+    color: var(--color-blue-400);
+    text-decoration: underline;
+  }
+}

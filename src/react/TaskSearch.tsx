@@ -41,7 +41,8 @@ export default function TaskSearch({ projects, onOpen }: Props) {
 
   return (
     <div
-      className="relative min-w-0 flex-1"
+      // On a phone the results are as wide as the whole row, not just the box.
+      className="min-w-0 flex-1 sm:relative"
       // Hides the results once you move somewhere else on the page.
       onBlur={(e) => {
         if (!e.currentTarget.contains(e.relatedTarget)) setOpen(false);
@@ -52,9 +53,9 @@ export default function TaskSearch({ projects, onOpen }: Props) {
     >
       <input
         type="search"
-        className="w-full rounded border border-gray-300 px-3 py-2"
+        className="w-full rounded-md border border-gray-300 px-3 py-2"
         aria-label="Search all tasks"
-        placeholder="Search all tasks in all projects"
+        placeholder="Search all tasks"
         value={query}
         onFocus={load}
         onChange={(e) => {
@@ -69,12 +70,12 @@ export default function TaskSearch({ projects, onOpen }: Props) {
 
       {open && search !== "" && (
         <div
-          className="absolute inset-x-0 top-full z-10 mt-1 max-h-96 overflow-y-auto rounded border border-gray-200 bg-white shadow-lg"
+          className="absolute inset-x-0 top-full z-10 mt-1 max-h-96 overflow-y-auto rounded-md border border-gray-200 bg-gray-50 shadow-lg"
           // Keeps the cursor in the box while a result is being clicked.
           onMouseDown={(e) => e.preventDefault()}
         >
           {failed ? (
-            <p className="px-3 py-2 text-sm text-red-600">Could not search the tasks.</p>
+            <p className="px-3 py-2 text-sm text-red-400">Could not search the tasks.</p>
           ) : tasks === null ? (
             <p className="px-3 py-2 text-sm text-gray-500">Searching...</p>
           ) : results.length === 0 ? (
@@ -85,14 +86,14 @@ export default function TaskSearch({ projects, onOpen }: Props) {
                 <li key={task.id}>
                   <button
                     type="button"
-                    className="flex w-full items-baseline gap-2 px-3 py-2 text-left text-sm hover:bg-gray-100"
+                    className="flex w-full flex-wrap items-baseline gap-x-2 px-3 py-2 text-left text-sm hover:bg-gray-100 sm:flex-nowrap"
                     onClick={() => choose(task)}
                   >
                     <span className="font-mono text-xs whitespace-nowrap text-gray-500">
                       {taskKey(project.key, task.number)}
                     </span>
                     <span
-                      className={`min-w-0 flex-1 truncate ${task.status === "done" ? "text-gray-400 line-through" : ""}`}
+                      className={`order-first min-w-0 basis-full break-words sm:order-none sm:flex-1 sm:truncate ${task.status === "done" ? "text-gray-400 line-through" : ""}`}
                     >
                       {task.title}
                     </span>

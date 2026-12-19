@@ -9,3 +9,7 @@ After making changes, report what changed and stop. Don't end by asking whether 
 ## Only test when asked
 
 Don't test every change. Make the change and report it, saying that it hasn't been tested. Test (in the browser, by running the tests or otherwise) only when asked to.
+
+## Start the dev server in each new chat
+
+At the start of every new chat, start the dev server (the configuration in `.claude/launch.json`).

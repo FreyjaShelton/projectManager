@@ -14,6 +14,7 @@ function task(id: number, title: string, changes: Partial<Task> = {}): Task {
     dueDate: null,
     createdAt: "",
     updatedAt: "",
+    parentId: null,
     ...changes,
   };
 }

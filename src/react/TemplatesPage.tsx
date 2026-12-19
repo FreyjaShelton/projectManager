@@ -1,88 +1,44 @@
-import { useEffect, useState, type FormEvent } from "react";
+import { useState, type FormEvent } from "react";
 import { PRIORITIES, type Priority, type TaskTemplate, type TemplateFields } from "../shared";
 import { request } from "./api";
 import { PRIORITY_LABELS } from "./labels";
+import RichTextEditor from "./RichTextEditor";
 
 type Draft = TemplateFields & { name: string };
 
 const BLANK: Draft = { name: "", title: "", description: "", priority: "medium" };
 
-const field = "mt-1 w-full rounded border border-gray-300 px-3 py-2";
+const field = "mt-1 w-full rounded-md border border-gray-300 px-3 py-2";
 
-const byName = (a: TaskTemplate, b: TaskTemplate) => a.name.localeCompare(b.name);
+type Props = {
+  templates: TaskTemplate[] | null; // null until loaded
+  selected: number | "new" | null;
+  onSaved: (template: TaskTemplate) => void;
+  onDeleted: (id: number) => void;
+  onBack: () => void; // returns to the sidebar, on a phone
+};
 
-// The page for creating, changing and deleting task templates.
-export default function TemplatesPage({ openRequest }: { openRequest: { id: number } | null }) {
-  const [templates, setTemplates] = useState<TaskTemplate[] | null>(null); // null until loaded
-  const [selected, setSelected] = useState<number | "new" | null>(null);
-  const [error, setError] = useState("");
-
+// Creating, changing and deleting task templates. The list of them is in the sidebar.
+export default function TemplatesPage({ templates, selected, onSaved, onDeleted, onBack }: Props) {
   const template = templates?.find((t) => t.id === selected);
 
-  useEffect(() => {
-    request<TaskTemplate[]>("GET", "/api/templates")
-      .then(setTemplates)
-      .catch(() => setError("Could not load templates."));
-  }, []);
-
-  // Opens the template asked for from the "new task" pop-up.
-  useEffect(() => {
-    if (openRequest) setSelected(openRequest.id);
-  }, [openRequest]);
-
-  function saved(result: TaskTemplate) {
-    setTemplates((current) => [...(current ?? []).filter((t) => t.id !== result.id), result].sort(byName));
-    setSelected(result.id);
-  }
-
-  function deleted(id: number) {
-    setTemplates((current) => current?.filter((t) => t.id !== id) ?? null);
-    setSelected(null);
+  if (selected !== "new" && !template) {
+    return <p className="text-gray-500">{templates?.length === 0 ? "No templates yet." : "Select a template to edit it."}</p>;
   }
 
   return (
-    <div className="grid gap-8 md:grid-cols-[14rem_1fr]">
-      <div>
-        <ul className="space-y-1">
-          {templates?.map((t) => (
-            <li key={t.id}>
-              <button
-                type="button"
-                className={`w-full rounded px-3 py-2 text-left break-words ${
-                  t.id === selected ? "bg-blue-100 font-medium" : "hover:bg-gray-100"
-                }`}
-                aria-current={t.id === selected}
-                onClick={() => setSelected(t.id)}
-              >
-                {t.name}
-              </button>
-            </li>
-          ))}
-        </ul>
-        <button
-          type="button"
-          className="mt-2 w-full rounded px-3 py-2 text-left text-blue-700 hover:bg-gray-100 disabled:opacity-50"
-          disabled={templates === null}
-          onClick={() => setSelected("new")}
-        >
-          + New template
-        </button>
-      </div>
-
-      {error ? (
-        <p className="text-red-600">{error}</p>
-      ) : selected === "new" || template ? (
-        // The key gives each template a fresh form.
-        <TemplateForm
-          key={selected}
-          template={template}
-          takenNames={(templates ?? []).map((t) => t.name)}
-          onSaved={saved}
-          onDeleted={deleted}
-        />
-      ) : (
-        <p className="text-gray-500">{templates?.length === 0 ? "No templates yet." : "Select a template to edit it."}</p>
-      )}
+    <div className="min-w-0">
+      <button type="button" className="mb-3 -ml-2 rounded-md px-2 py-1 text-blue-400 hover:bg-gray-100 md:hidden" onClick={onBack}>
+        ← Templates
+      </button>
+      {/* The key gives each template a fresh form. */}
+      <TemplateForm
+        key={selected}
+        template={template}
+        takenNames={(templates ?? []).map((t) => t.name)}
+        onSaved={onSaved}
+        onDeleted={onDeleted}
+      />
     </div>
   );
 }
@@ -176,28 +132,25 @@ function TemplateForm({ template, takenNames, onSaved, onDeleted }: FormProps) {
         </select>
       </label>
 
-      <label className="block text-sm font-medium">
-        Description
-        <textarea
-          className={field}
-          rows={18}
-          value={draft.description}
-          onChange={(e) => set({ description: e.target.value })}
-        />
-      </label>
+      <RichTextEditor
+        label="Description"
+        className="h-96"
+        value={draft.description}
+        onChange={(description) => set({ description })}
+      />
 
-      {error && <p className="text-sm text-red-600">{error}</p>}
+      {error && <p className="text-sm text-red-400">{error}</p>}
 
       {confirmingDelete ? (
         <div className="flex flex-wrap items-center gap-2">
-          <p className="min-w-0 flex-1 break-words text-red-700">Delete the template "{template?.name}"?</p>
-          <button type="button" className="rounded bg-red-600 px-4 py-2 text-white hover:bg-red-700" onClick={remove}>
+          <p className="min-w-0 flex-1 break-words text-red-400">Delete the template "{template?.name}"?</p>
+          <button type="button" className="rounded-md bg-red-600 px-4 py-2 text-white hover:bg-red-700" onClick={remove}>
             Delete template
           </button>
           <button
             type="button"
             autoFocus
-            className="rounded px-4 py-2 hover:bg-gray-100"
+            className="rounded-md px-4 py-2 hover:bg-gray-100"
             onClick={() => setConfirmingDelete(false)}
           >
             Keep it
@@ -208,7 +161,7 @@ function TemplateForm({ template, takenNames, onSaved, onDeleted }: FormProps) {
           {template && (
             <button
               type="button"
-              className="rounded px-4 py-2 text-red-700 hover:bg-red-50"
+              className="rounded-md px-4 py-2 text-red-400 hover:bg-red-50"
               onClick={() => setConfirmingDelete(true)}
             >
               Delete
@@ -218,7 +171,7 @@ function TemplateForm({ template, takenNames, onSaved, onDeleted }: FormProps) {
             {changed ? "Unsaved changes" : status === "saved" ? "Saved" : ""}
           </p>
           <button
-            className="rounded bg-blue-600 px-4 py-2 text-white hover:bg-blue-700 disabled:opacity-50"
+            className="rounded-md bg-blue-600 px-4 py-2 text-white hover:bg-blue-700 disabled:opacity-50"
             disabled={status === "saving" || !changed}
           >
             Save

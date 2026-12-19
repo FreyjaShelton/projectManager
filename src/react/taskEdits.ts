@@ -6,6 +6,6 @@ export function toFields({ title, status, description, priority, dueDate }: Task
 }
 
 // Pressing Save without changing anything should not count as an update.
-export function isUnchanged(task: Task, fields: TaskFields): boolean {
+export function isUnchanged(task: TaskFields, fields: TaskFields): boolean {
   return (Object.keys(fields) as (keyof TaskFields)[]).every((name) => fields[name] === task[name]);
 }

@@ -8,7 +8,7 @@ type Props = {
   onEdit: (templateId: number) => void;
 };
 
-const button = "rounded px-3 py-1 hover:bg-gray-100 disabled:opacity-50";
+const button = "rounded-md px-3 py-1 hover:bg-gray-100 disabled:opacity-50";
 
 const valuesOf = ({ title, description, priority }: TemplateFields) => ({ title, description, priority });
 
@@ -69,7 +69,7 @@ export default function TemplatePicker({ fields, onApply, onEdit }: Props) {
           <label className="flex min-w-0 flex-1 items-center gap-2 font-medium">
             Template
             <select
-              className="min-w-0 flex-1 rounded border border-gray-300 px-3 py-2 font-normal"
+              className="min-w-0 flex-1 rounded-md border border-gray-300 px-3 py-2 font-normal"
               value={selectedId ?? ""}
               onChange={(e) => choose(e.target.value ? Number(e.target.value) : null)}
             >
@@ -96,7 +96,7 @@ export default function TemplatePicker({ fields, onApply, onEdit }: Props) {
         <div className="flex flex-wrap items-center gap-2">
           <input
             autoFocus
-            className="min-w-0 flex-1 rounded border border-gray-300 px-3 py-2"
+            className="min-w-0 flex-1 rounded-md border border-gray-300 px-3 py-2"
             aria-label="Template name"
             placeholder="Template name"
             value={name}
@@ -119,7 +119,7 @@ export default function TemplatePicker({ fields, onApply, onEdit }: Props) {
         </div>
       )}
 
-      {error && <p className="text-red-600">{error}</p>}
+      {error && <p className="text-red-400">{error}</p>}
     </div>
   );
 }

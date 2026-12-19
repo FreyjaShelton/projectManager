@@ -1,8 +1,9 @@
 import { and, asc, eq, ne } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/d1";
 import { Hono } from "hono";
+import { IMAGE_TYPES, MAX_IMAGE_BYTES } from "../shared";
 import { isValidKey, KEY_RULE, normalizeKey, suggestKey } from "../projectKey";
-import { projects, tasks, taskTemplates } from "./schema";
+import { comments, projects, tasks, taskTemplates } from "./schema";
 import { parseTaskFields } from "./taskFields";
 
 const app = new Hono<{ Bindings: Env }>().basePath("/api");
@@ -107,7 +108,8 @@ app.get("/projects/:projectId/tasks", async (c) => {
 });
 
 app.post("/projects/:projectId/tasks", async (c) => {
-  const { fields, error } = parseTaskFields(await c.req.json().catch(() => null));
+  const body = await c.req.json<{ parentId?: unknown } | null>().catch(() => null);
+  const { fields, error } = parseTaskFields(body);
   if (error !== undefined) return c.json({ error }, 400);
   const { title, ...rest } = fields;
   if (!title) return c.json({ error: "Title is required" }, 400);
@@ -119,9 +121,19 @@ app.post("/projects/:projectId/tasks", async (c) => {
 
   // Anything not sent gets the default set in schema.ts.
   const db = drizzle(c.env.DB);
+  // A subtask's parent must be in the same project, and not a subtask itself.
+  const parentId = body?.parentId ?? null;
+  if (parentId !== null) {
+    const [parent] =
+      typeof parentId === "number"
+        ? await db.select().from(tasks).where(and(eq(tasks.id, parentId), eq(tasks.projectId, projectId)))
+        : [];
+    if (!parent || parent.parentId !== null) return c.json({ error: "That task cannot have this subtask" }, 400);
+  }
+
   const [{ id }] = await db
     .insert(tasks)
-    .values({ ...rest, title, projectId })
+    .values({ ...rest, title, projectId, parentId: parentId as number | null })
     .returning({ id: tasks.id });
   // Read it back, as the trigger gives the task its number just after it is inserted.
   const [created] = await db.select().from(tasks).where(eq(tasks.id, id));
@@ -148,6 +160,70 @@ app.delete("/tasks/:taskId", async (c) => {
   const [deleted] = await drizzle(c.env.DB).delete(tasks).where(eq(tasks.id, taskId)).returning();
   if (!deleted) return c.json({ error: "Task not found" }, 404);
   return c.body(null, 204);
+});
+
+// A task's comments, oldest first. They are deleted along with their task (see schema.ts).
+app.get("/tasks/:taskId/comments", async (c) => {
+  const taskId = parseId(c.req.param("taskId"));
+  if (!taskId) return c.json({ error: "Task not found" }, 404);
+
+  const rows = await drizzle(c.env.DB).select().from(comments).where(eq(comments.taskId, taskId)).orderBy(asc(comments.id));
+  return c.json(rows);
+});
+
+app.post("/tasks/:taskId/comments", async (c) => {
+  const body = await c.req.json<{ body?: unknown } | null>().catch(() => null);
+  const text = typeof body?.body === "string" ? body.body.trim() : "";
+  if (!text) return c.json({ error: "Comment is required" }, 400);
+
+  const db = drizzle(c.env.DB);
+  const taskId = parseId(c.req.param("taskId"));
+  const [task] = taskId ? await db.select({ id: tasks.id }).from(tasks).where(eq(tasks.id, taskId)) : [];
+  if (!task) return c.json({ error: "Task not found" }, 404);
+
+  const [created] = await db.insert(comments).values({ taskId: task.id, body: text }).returning();
+  return c.json(created, 201);
+});
+
+app.delete("/comments/:commentId", async (c) => {
+  const commentId = parseId(c.req.param("commentId"));
+  if (!commentId) return c.json({ error: "Comment not found" }, 404);
+
+  const [deleted] = await drizzle(c.env.DB).delete(comments).where(eq(comments.id, commentId)).returning();
+  if (!deleted) return c.json({ error: "Comment not found" }, 404);
+  return c.body(null, 204);
+});
+
+// The request body is the image itself. These two use D1 directly, as Drizzle's
+// binary columns need Node's Buffer, which Workers do not have by default.
+app.post("/images", async (c) => {
+  const type = c.req.header("Content-Type") ?? "";
+  if (!IMAGE_TYPES.includes(type)) return c.json({ error: "That kind of image is not supported" }, 415);
+
+  const data = await c.req.arrayBuffer();
+  if (data.byteLength === 0) return c.json({ error: "The image is empty" }, 400);
+  if (data.byteLength > MAX_IMAGE_BYTES) return c.json({ error: "The image is too large" }, 413);
+
+  const row = await c.env.DB.prepare("INSERT INTO images (type, data) VALUES (?, ?) RETURNING id")
+    .bind(type, data)
+    .first<{ id: number }>();
+  return c.json({ url: `/api/images/${row!.id}` }, 201);
+});
+
+app.get("/images/:imageId", async (c) => {
+  const imageId = parseId(c.req.param("imageId"));
+  const row = imageId
+    ? await c.env.DB.prepare("SELECT type, data FROM images WHERE id = ?")
+        .bind(imageId)
+        .first<{ type: string; data: number[] }>()
+    : null;
+  if (!row) return c.json({ error: "Image not found" }, 404);
+
+  return c.body(new Uint8Array(row.data), 200, {
+    "Content-Type": row.type,
+    "Cache-Control": "private, max-age=31536000, immutable", // an image never changes
+    "X-Content-Type-Options": "nosniff",
+  });
 });
 
 app.get("/templates", async (c) => {

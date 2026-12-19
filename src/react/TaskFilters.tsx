@@ -8,7 +8,7 @@ type Props = {
   showStatus: boolean; // the board already separates tasks by status
 };
 
-const control = "rounded border border-gray-300 px-2 py-1 text-sm";
+const control = "rounded-md border border-gray-300 px-2 py-1 text-sm";
 
 export default function TaskFilters({ filters, onChange, showStatus }: Props) {
   function set(changes: Partial<Filters>) {
@@ -70,7 +70,7 @@ export default function TaskFilters({ filters, onChange, showStatus }: Props) {
       </select>
 
       {isFiltering(filters) && (
-        <button type="button" className="rounded px-2 py-1 text-sm text-blue-700 hover:bg-blue-50" onClick={() => onChange(NO_FILTERS)}>
+        <button type="button" className="rounded-md px-2 py-1 text-sm text-blue-400 hover:bg-blue-50" onClick={() => onChange(NO_FILTERS)}>
           Clear filters
         </button>
       )}

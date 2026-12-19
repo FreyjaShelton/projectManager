@@ -6,7 +6,7 @@ type Props = {
   onAdd: (name: string, key: string) => Promise<string | null>; // an error message, or null once added
 };
 
-const input = "w-full rounded border border-gray-300 px-3 py-2";
+const input = "w-full rounded-md border border-gray-300 px-3 py-2";
 
 // The "New project" button under the project list, and the form it opens.
 export default function NewProject({ takenKeys, onAdd }: Props) {
@@ -37,7 +37,7 @@ export default function NewProject({ takenKeys, onAdd }: Props) {
     return (
       <button
         type="button"
-        className="mt-2 w-full rounded px-3 py-2 text-left text-blue-700 hover:bg-gray-100"
+        className="mt-1 w-full rounded-md px-3 py-1.5 text-left text-blue-400 hover:bg-gray-100"
         onClick={() => setOpen(true)}
       >
         + New project
@@ -70,10 +70,10 @@ export default function NewProject({ takenKeys, onAdd }: Props) {
         value={key}
         onChange={(e) => setTypedKey(e.target.value.toUpperCase())}
       />
-      {error && <p className="text-sm text-red-600">{error}</p>}
+      {error && <p className="text-sm text-red-400">{error}</p>}
       <div className="flex gap-2">
-        <button className="rounded bg-blue-600 px-3 py-1 text-white hover:bg-blue-700">Add project</button>
-        <button type="button" className="rounded px-3 py-1 hover:bg-gray-100" onClick={close}>
+        <button className="rounded-md bg-blue-600 px-3 py-1 text-white hover:bg-blue-700">Add project</button>
+        <button type="button" className="rounded-md px-3 py-1 hover:bg-gray-100" onClick={close}>
           Cancel
         </button>
       </div>

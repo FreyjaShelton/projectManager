@@ -9,9 +9,9 @@ type Props = {
   onDelete: () => Promise<void>;
 };
 
-const item = "block w-full rounded px-3 py-2 text-left hover:bg-gray-100";
-const primary = "rounded bg-blue-600 px-3 py-1 text-white hover:bg-blue-700 disabled:opacity-50";
-const secondary = "rounded px-3 py-1 hover:bg-gray-100";
+const item = "block w-full rounded-md px-3 py-2 text-left hover:bg-gray-100";
+const primary = "rounded-md bg-blue-600 px-3 py-1 text-white hover:bg-blue-700 disabled:opacity-50";
+const secondary = "rounded-md px-3 py-1 hover:bg-gray-100";
 
 // The three-dot button on a project in the list, and what it opens. It shows when you
 // hover over the project, so the project's row must have the "group" and "relative" classes.
@@ -85,7 +85,7 @@ export default function ProjectMenu({ projectName, projectKey, onSaveKey, onRena
       <button
         type="button"
         // Always showing on touch screens, which have no hover.
-        className={`absolute top-1/2 right-1 -translate-y-1/2 rounded px-2 py-1 leading-none text-gray-600 group-hover:opacity-100 hover:bg-gray-200 focus-visible:opacity-100 [@media(hover:none)]:opacity-100 ${
+        className={`absolute top-1/2 right-1 -translate-y-1/2 rounded-md px-2 py-1 leading-none text-gray-600 group-hover:opacity-100 hover:bg-gray-200 focus-visible:opacity-100 [@media(hover:none)]:opacity-100 ${
           open ? "opacity-100" : "opacity-0"
         }`}
         aria-label={`Options for ${projectName}`}
@@ -96,7 +96,7 @@ export default function ProjectMenu({ projectName, projectKey, onSaveKey, onRena
       </button>
 
       {open && (
-        <div className="absolute top-full right-0 z-10 mt-1 w-56 rounded border border-gray-200 bg-white p-1 text-sm shadow-lg">
+        <div className="absolute top-full right-0 z-10 mt-1 w-56 rounded-md border border-gray-200 bg-gray-50 p-1 text-sm shadow-lg">
           {open === "menu" && (
             <>
               <button type="button" autoFocus className={item} onClick={editName}>
@@ -105,7 +105,7 @@ export default function ProjectMenu({ projectName, projectKey, onSaveKey, onRena
               <button type="button" className={item} onClick={editKey}>
                 Change key
               </button>
-              <button type="button" className={`${item} text-red-700`} onClick={() => setOpen("delete")}>
+              <button type="button" className={`${item} text-red-400`} onClick={() => setOpen("delete")}>
                 Delete
               </button>
             </>
@@ -115,12 +115,12 @@ export default function ProjectMenu({ projectName, projectKey, onSaveKey, onRena
             <form onSubmit={saveName} className="space-y-2 p-2">
               <input
                 autoFocus
-                className="w-full rounded border border-gray-300 px-2 py-1"
+                className="w-full rounded-md border border-gray-300 px-2 py-1"
                 aria-label={`New name for ${projectName}`}
                 value={name}
                 onChange={(e) => setName(e.target.value)}
               />
-              {error && <p className="text-red-600">{error}</p>}
+              {error && <p className="text-red-400">{error}</p>}
               <div className="flex gap-2">
                 <button className={primary} disabled={saving}>
                   Save name
@@ -136,14 +136,14 @@ export default function ProjectMenu({ projectName, projectKey, onSaveKey, onRena
             <form onSubmit={saveKey} className="space-y-2 p-2">
               <input
                 autoFocus
-                className="w-full rounded border border-gray-300 px-2 py-1 font-mono uppercase"
+                className="w-full rounded-md border border-gray-300 px-2 py-1 font-mono uppercase"
                 aria-label={`Project key for ${projectName}`}
                 maxLength={10}
                 value={draft}
                 onChange={(e) => setDraft(e.target.value)}
               />
               <p className="text-gray-500">Changing the key changes the identifier of every task in this project.</p>
-              {error && <p className="text-red-600">{error}</p>}
+              {error && <p className="text-red-400">{error}</p>}
               <div className="flex gap-2">
                 <button className={primary} disabled={saving}>
                   Save key
@@ -157,11 +157,11 @@ export default function ProjectMenu({ projectName, projectKey, onSaveKey, onRena
 
           {open === "delete" && (
             <div className="space-y-2 p-2">
-              <p className="break-words text-red-700">Delete "{projectName}" and all its tasks? This cannot be undone.</p>
+              <p className="break-words text-red-400">Delete "{projectName}" and all its tasks? This cannot be undone.</p>
               <div className="flex gap-2">
                 <button
                   type="button"
-                  className="rounded bg-red-600 px-3 py-1 text-white hover:bg-red-700 disabled:opacity-50"
+                  className="rounded-md bg-red-600 px-3 py-1 text-white hover:bg-red-700 disabled:opacity-50"
                   disabled={saving}
                   onClick={remove}
                 >

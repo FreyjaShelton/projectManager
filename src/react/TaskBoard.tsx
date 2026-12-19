@@ -11,11 +11,12 @@ import {
 import { TASK_STATUSES, type Task, type TaskStatus } from "../shared";
 import { clickToOpen } from "./clickToOpen";
 import { STATUS_LABELS } from "./labels";
-import TaskMeta from "./TaskMeta";
+import TaskMeta, { ParentNote } from "./TaskMeta";
 
 type Props = {
   tasks: Task[];
   projectKey: string;
+  allTasks: Task[];
   onStatusChange: (task: Task, status: TaskStatus) => void;
   onDetails: (taskId: number) => void;
 };
@@ -23,14 +24,14 @@ type Props = {
 // A task card. Clicking it, or pressing Enter on its title, opens the task. It is dragged
 // by its title, with the mouse or with Space and the arrow keys.
 // (dnd-kit swallows the click that ends a drag, so dropping a card opens nothing.)
-function Card({ task, projectKey, onDetails }: Pick<Props, "projectKey" | "onDetails"> & { task: Task }) {
+function Card({ task, allTasks, projectKey, onDetails }: Pick<Props, "allTasks" | "projectKey" | "onDetails"> & { task: Task }) {
   const { attributes, listeners, setNodeRef, transform, isDragging } = useDraggable({ id: task.id });
 
   return (
     <li
       ref={setNodeRef}
       style={transform ? { transform: `translate3d(${transform.x}px, ${transform.y}px, 0)` } : undefined}
-      className={`cursor-pointer rounded border border-gray-200 bg-white p-2 hover:border-blue-400 ${
+      className={`cursor-pointer rounded-md border border-gray-300 bg-gray-200 p-2 hover:border-blue-400 ${
         isDragging ? "relative z-10 shadow-lg" : "shadow-sm"
       }`}
       onClick={clickToOpen(() => onDetails(task.id))}
@@ -57,19 +58,20 @@ function Card({ task, projectKey, onDetails }: Pick<Props, "projectKey" | "onDet
       </button>
       <div className="px-2">
         <TaskMeta task={task} projectKey={projectKey} />
+        <ParentNote task={task} allTasks={allTasks} projectKey={projectKey} />
       </div>
     </li>
   );
 }
 
-function Column({ status, tasks, ...card }: Pick<Props, "tasks" | "projectKey" | "onDetails"> & { status: TaskStatus }) {
+function Column({ status, tasks, ...card }: Pick<Props, "tasks" | "allTasks" | "projectKey" | "onDetails"> & { status: TaskStatus }) {
   const { setNodeRef, isOver } = useDroppable({ id: status });
 
   return (
     <section
       ref={setNodeRef}
       aria-label={STATUS_LABELS[status]}
-      className={`min-h-40 min-w-0 rounded p-2 ${isOver ? "bg-blue-100" : "bg-gray-100"}`}
+      className={`min-h-40 min-w-0 rounded-md p-2 ${isOver ? "bg-blue-100" : "bg-gray-100"}`}
     >
       <h3 className="mb-2 px-1 text-sm font-semibold text-gray-600">
         {STATUS_LABELS[status]} ({tasks.length})
@@ -83,7 +85,7 @@ function Column({ status, tasks, ...card }: Pick<Props, "tasks" | "projectKey" |
   );
 }
 
-export default function TaskBoard({ tasks, projectKey, onStatusChange, onDetails }: Props) {
+export default function TaskBoard({ tasks, allTasks, projectKey, onStatusChange, onDetails }: Props) {
   const sensors = useSensors(
     // Ignore tiny movements, so a plain click is not treated as a drag.
     useSensor(PointerSensor, { activationConstraint: { distance: 5 } }),
@@ -105,6 +107,7 @@ export default function TaskBoard({ tasks, projectKey, onStatusChange, onDetails
             status={status}
             tasks={tasks.filter((t) => t.status === status)}
             projectKey={projectKey}
+            allTasks={allTasks}
             onDetails={onDetails}
           />
         ))}

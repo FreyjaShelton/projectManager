@@ -10,7 +10,7 @@ const PRIORITY_STYLES: Record<Priority, string> = {
 };
 
 export function PriorityBadge({ priority }: { priority: Priority }) {
-  return <span className={`rounded px-1.5 py-0.5 text-xs ${PRIORITY_STYLES[priority]}`}>{PRIORITY_LABELS[priority]}</span>;
+  return <span className={`rounded-md px-1.5 py-0.5 text-xs ${PRIORITY_STYLES[priority]}`}>{PRIORITY_LABELS[priority]}</span>;
 }
 
 // The task's due date, in red if it has passed and the task is not done.
@@ -19,7 +19,7 @@ export function DueDate({ task }: { task: Task }) {
   const overdue = task.status !== "done" && isOverdue(task.dueDate, toDateString(new Date()));
 
   return (
-    <span className={overdue ? "font-semibold text-red-700" : "text-gray-600"} title={overdue ? "Overdue" : undefined}>
+    <span className={overdue ? "font-semibold text-red-400" : "text-gray-600"} title={overdue ? "Overdue" : undefined}>
       {formatDueDate(task.dueDate)}
     </span>
   );
@@ -40,4 +40,11 @@ export default function TaskMeta({ task, projectKey }: { task: Task; projectKey:
       </div>
     </div>
   );
+}
+
+// Says which task a subtask belongs to. Shows nothing for other tasks.
+export function ParentNote({ task, allTasks, projectKey }: { task: Task; allTasks: Task[]; projectKey: string }) {
+  const parent = allTasks.find((t) => t.id === task.parentId);
+  if (!parent) return null;
+  return <span className="ml-2 text-xs whitespace-nowrap text-gray-500">↳ {taskKey(projectKey, parent.number)}</span>;
 }
