@@ -5,10 +5,12 @@ import {
   type Priority,
   type TaskFields,
   type TaskStatus,
+  type TaskTemplate,
   type TemplateFields,
 } from "../shared";
 import { PRIORITY_LABELS, STATUS_LABELS } from "./labels";
-import { isUnchanged } from "./taskEdits";
+import ApplyTemplate from "./ApplyTemplate";
+import { addTemplate, isUnchanged, type AppliedTemplate } from "./taskEdits";
 import TemplatePicker from "./TemplatePicker";
 import RichTextEditor from "./RichTextEditor";
 import TaskComments from "./TaskComments";
@@ -46,6 +48,8 @@ export default function TaskDialog(props: Props) {
   const [savedNote, setSavedNote] = useState(false); // on a page, which stays open
   const titleInput = useRef<HTMLInputElement>(null);
   const [template, setTemplate] = useState<TemplateFields | null>(null); // the one in use
+  // Added to an existing task and not saved yet, so another one can take its place.
+  const [added, setAdded] = useState<(AppliedTemplate & { name: string }) | null>(null);
 
   useEffect(() => {
     if (!dialog.current) return; // a page is left as it is
@@ -61,6 +65,11 @@ export default function TaskDialog(props: Props) {
   function applyTemplate(values: TemplateFields | null) {
     setTemplate(values);
     if (values) set(values);
+  }
+
+  function addToTask(chosen: TaskTemplate) {
+    set(addTemplate(fields, chosen, added));
+    setAdded({ template: chosen, before: added?.before ?? fields, name: chosen.name });
   }
 
   // Closing this way (rather than just removing it) returns focus to where you were.
@@ -100,8 +109,10 @@ export default function TaskDialog(props: Props) {
       setCreatedTitle(fields.title.trim());
       setFields({ ...initial, ...template });
       titleInput.current?.focus();
-    } else if (asPage) setSavedNote(true);
-    else close();
+    } else if (asPage) {
+      setAdded(null); // what is saved is now the task's own
+      setSavedNote(true);
+    } else close();
   }
 
   async function remove() {
@@ -147,6 +158,7 @@ export default function TaskDialog(props: Props) {
         </div>
 
         {onEditTemplate && <TemplatePicker fields={fields} onApply={applyTemplate} onEdit={onEditTemplate} />}
+        {taskId !== undefined && <ApplyTemplate applied={added?.name} onApply={addToTask} />}
 
         <label className="block text-sm font-medium">
           Title
