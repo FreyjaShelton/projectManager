@@ -17,7 +17,7 @@ export function textareaMention(box: HTMLTextAreaElement): MentionQuery | null {
   copy.textContent = box.value.slice(0, match.index);
   const mark = copy.appendChild(document.createElement("span"));
   mark.textContent = "#";
-  document.body.append(copy);
+  document.body.appendChild(copy);
   const { offsetLeft, offsetTop, offsetHeight } = mark;
   copy.remove();
 
