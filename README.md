@@ -59,9 +59,9 @@ Then open http://localhost:5173.
 
 ## Deploying
 
-Not deployed yet. The app has no login of its own, so **set up Cloudflare Access before giving it a public address**, or anyone with the address could read and delete the data. The public `workers.dev` address is turned off in `wrangler.jsonc` until then.
+Deployed at https://project-manager.freyjashelton.workers.dev. The app has no login of its own: **Cloudflare Access protects it**, so don't turn Access off while the address is on, or anyone with the address could read and delete the data. To deploy changes, run `npm run build`, then `npx wrangler deploy`. If there are new migrations, first run `npx wrangler d1 migrations apply DB --remote`.
 
-Where things stood on December 19, 2026: the production build and tests had not been run on the latest changes, and Wrangler had not been signed in to Cloudflare.
+The steps below are how it was first set up.
 
 ### First
 
@@ -76,7 +76,7 @@ Where things stood on December 19, 2026: the production build and tests had not 
 3. Put the ID it prints in `wrangler.jsonc`, in place of the placeholder `database_id`.
 4. Create the tables: `npx wrangler d1 migrations apply DB --remote`
 5. Build and deploy: `npm run build`, then `npx wrangler deploy`. The app has no public address yet.
-6. In the Cloudflare dashboard, set up Access for the app, allowing only your email.
+6. In the Cloudflare dashboard, open the Worker's **Security** tab, choose **Enable access**, then **All traffic** and the **Cloudflare account members** policy.
 7. In `wrangler.jsonc`, set `workers_dev` to `true` (leave `preview_urls` as `false`), then build and deploy again.
 8. Open the address in a private window and check that it asks you to sign in.
 
