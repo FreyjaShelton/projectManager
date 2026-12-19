@@ -15,6 +15,8 @@
       "binding": "DB",
       "database_name": "project-manager",
       "database_id": "3a87090e-dc34-40db-a1d8-f30d00c7de6b",
+      // Names the local database file, so local data stays apart from the ID above.
+      "preview_database_id": "00000000-0000-0000-0000-000000000000",
       "migrations_dir": "migrations"
     }
   ]
