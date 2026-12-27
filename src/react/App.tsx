@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { taskKey } from "../projectKey";
 import type { Project, Task, TaskFields, TaskTemplate } from "../shared";
 import { request } from "./api";
+import Logo from "./Logo";
 import NewProject from "./NewProject";
 import ProjectMenu from "./ProjectMenu";
 import ProjectTasks from "./ProjectTasks";
@@ -218,7 +219,10 @@ export default function App() {
         >
           ☰
         </button>
-        <span className="mr-4 font-semibold whitespace-nowrap max-md:hidden md:w-40">Project Manager</span>
+        <a href="#projects" className="flex items-center gap-2 text-base font-semibold whitespace-nowrap md:mr-4 md:w-40" aria-label="Hive">
+          <Logo />
+          <span className="max-md:hidden">Hive</span>
+        </a>
         <div className="flex min-w-0 flex-1">
           <div className="flex w-full max-w-xl min-w-0">
             <TaskSearch projects={projects} onOpen={setFound} />
@@ -226,7 +230,7 @@ export default function App() {
         </div>
         <button
           type="button"
-          className="rounded-md bg-blue-600 px-4 py-2 whitespace-nowrap text-white hover:bg-blue-700 disabled:opacity-50"
+          className="rounded-md bg-accent-400 px-4 py-2 whitespace-nowrap text-gray-50 hover:bg-accent-300 disabled:opacity-50"
           disabled={projects.length === 0}
           title={projects.length === 0 ? "Add a project first" : undefined}
           onClick={openNewTask}
@@ -248,7 +252,7 @@ export default function App() {
                   <li key={project.id} className="group relative">
                     <button
                       className={`w-full rounded-md py-1.5 pr-10 pl-3 text-left break-words ${
-                        current ? "bg-blue-100 font-medium" : "hover:bg-gray-100"
+                        current ? "bg-accent-100 font-medium" : "hover:bg-gray-100"
                       }`}
                       aria-current={current}
                       onClick={() => selectProject(project)}
@@ -278,7 +282,7 @@ export default function App() {
                     <button
                       type="button"
                       className={`w-full rounded-md px-3 py-1.5 text-left break-words ${
-                        current ? "bg-blue-100 font-medium" : "hover:bg-gray-100"
+                        current ? "bg-accent-100 font-medium" : "hover:bg-gray-100"
                       }`}
                       aria-current={current}
                       onClick={() => selectTemplate(t.id)}
@@ -291,7 +295,7 @@ export default function App() {
             </ul>
             <button
               type="button"
-              className="mt-1 w-full rounded-md px-3 py-1.5 text-left text-blue-400 hover:bg-gray-100 disabled:opacity-50"
+              className="mt-1 w-full rounded-md px-3 py-1.5 text-left text-accent-400 hover:bg-gray-100 disabled:opacity-50"
               disabled={templates === null}
               onClick={() => selectTemplate("new")}
             >

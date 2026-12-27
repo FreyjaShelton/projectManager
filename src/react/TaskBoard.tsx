@@ -31,7 +31,7 @@ function Card({ task, allTasks, projectKey, onDetails }: Pick<Props, "allTasks" 
     <li
       ref={setNodeRef}
       style={transform ? { transform: `translate3d(${transform.x}px, ${transform.y}px, 0)` } : undefined}
-      className={`cursor-pointer rounded-md border border-gray-300 bg-gray-200 p-2 hover:border-blue-400 ${
+      className={`cursor-pointer rounded-md border border-gray-300 bg-gray-200 p-2 hover:border-accent-400 ${
         isDragging ? "relative z-10 shadow-lg" : "shadow-sm"
       }`}
       onClick={clickToOpen(() => onDetails(task.id))}
@@ -71,7 +71,7 @@ function Column({ status, tasks, ...card }: Pick<Props, "tasks" | "allTasks" | "
     <section
       ref={setNodeRef}
       aria-label={STATUS_LABELS[status]}
-      className={`min-h-40 min-w-0 rounded-md p-2 ${isOver ? "bg-blue-100" : "bg-gray-100"}`}
+      className={`min-h-40 min-w-0 rounded-md p-2 ${isOver ? "bg-accent-100" : "bg-gray-100"}`}
     >
       <h3 className="mb-2 px-1 text-sm font-semibold text-gray-600">
         {STATUS_LABELS[status]} ({tasks.length})

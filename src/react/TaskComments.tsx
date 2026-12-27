@@ -108,7 +108,7 @@ export default function TaskComments({ taskId, projectId, onOpenTask }: Props) {
         {mentions.popup}
         <div className="flex justify-end">
           <button
-            className="rounded-md bg-blue-600 px-4 py-2 text-white hover:bg-blue-700 disabled:opacity-50"
+            className="rounded-md bg-accent-400 px-4 py-2 text-gray-50 hover:bg-accent-300 disabled:opacity-50"
             disabled={saving || !draft.trim()}
           >
             Comment

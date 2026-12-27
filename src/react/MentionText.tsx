@@ -10,7 +10,7 @@ export default function MentionText({ text, onOpenTask }: { text: string; onOpen
       <a
         key={i}
         href={`#task/${mentionedTask(part)}`}
-        className="text-blue-400 underline"
+        className="text-accent-400 underline"
         onClick={(event) => {
           // Leaves Ctrl+click and the like to the browser.
           if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;

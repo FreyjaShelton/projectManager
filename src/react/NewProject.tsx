@@ -37,7 +37,7 @@ export default function NewProject({ takenKeys, onAdd }: Props) {
     return (
       <button
         type="button"
-        className="mt-1 w-full rounded-md px-3 py-1.5 text-left text-blue-400 hover:bg-gray-100"
+        className="mt-1 w-full rounded-md px-3 py-1.5 text-left text-accent-400 hover:bg-gray-100"
         onClick={() => setOpen(true)}
       >
         + New project
@@ -72,7 +72,7 @@ export default function NewProject({ takenKeys, onAdd }: Props) {
       />
       {error && <p className="text-sm text-red-400">{error}</p>}
       <div className="flex gap-2">
-        <button className="rounded-md bg-blue-600 px-3 py-1 text-white hover:bg-blue-700">Add project</button>
+        <button className="rounded-md bg-accent-400 px-3 py-1 text-gray-50 hover:bg-accent-300">Add project</button>
         <button type="button" className="rounded-md px-3 py-1 hover:bg-gray-100" onClick={close}>
           Cancel
         </button>

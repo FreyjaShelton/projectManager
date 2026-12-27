@@ -70,7 +70,7 @@ export function useMentionPopup(query: MentionQuery | null, projectId: number | 
           key={option.ref}
           role="option"
           aria-selected={i === index}
-          className={`flex cursor-pointer items-baseline gap-2 rounded-md px-2 py-1 ${i === index ? "bg-blue-100" : ""}`}
+          className={`flex cursor-pointer items-baseline gap-2 rounded-md px-2 py-1 ${i === index ? "bg-accent-100" : ""}`}
           onMouseEnter={() => setIndex(i)}
           onMouseDown={(event) => {
             event.preventDefault(); // keeps the cursor in the text

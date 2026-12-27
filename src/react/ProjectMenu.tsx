@@ -10,7 +10,7 @@ type Props = {
 };
 
 const item = "block w-full rounded-md px-3 py-2 text-left hover:bg-gray-100";
-const primary = "rounded-md bg-blue-600 px-3 py-1 text-white hover:bg-blue-700 disabled:opacity-50";
+const primary = "rounded-md bg-accent-400 px-3 py-1 text-gray-50 hover:bg-accent-300 disabled:opacity-50";
 const secondary = "rounded-md px-3 py-1 hover:bg-gray-100";
 
 // The three-dot button on a project in the list, and what it opens. It shows when you

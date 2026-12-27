@@ -28,7 +28,7 @@ export default function TemplatesPage({ templates, selected, onSaved, onDeleted,
 
   return (
     <div className="min-w-0">
-      <button type="button" className="mb-3 -ml-2 rounded-md px-2 py-1 text-blue-400 hover:bg-gray-100 md:hidden" onClick={onBack}>
+      <button type="button" className="mb-3 -ml-2 rounded-md px-2 py-1 text-accent-400 hover:bg-gray-100 md:hidden" onClick={onBack}>
         ← Templates
       </button>
       {/* The key gives each template a fresh form. */}
@@ -171,7 +171,7 @@ function TemplateForm({ template, takenNames, onSaved, onDeleted }: FormProps) {
             {changed ? "Unsaved changes" : status === "saved" ? "Saved" : ""}
           </p>
           <button
-            className="rounded-md bg-blue-600 px-4 py-2 text-white hover:bg-blue-700 disabled:opacity-50"
+            className="rounded-md bg-accent-400 px-4 py-2 text-gray-50 hover:bg-accent-300 disabled:opacity-50"
             disabled={status === "saving" || !changed}
           >
             Save

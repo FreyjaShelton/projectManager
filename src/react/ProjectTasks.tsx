@@ -119,7 +119,7 @@ export default function ProjectTasks(props: Props) {
 
   return (
     <section aria-label={`Tasks in ${project.name}`} className="min-w-0">
-      <button type="button" className="mb-3 -ml-2 rounded-md px-2 py-1 text-blue-400 hover:bg-gray-100 md:hidden" onClick={onBack}>
+      <button type="button" className="mb-3 -ml-2 rounded-md px-2 py-1 text-accent-400 hover:bg-gray-100 md:hidden" onClick={onBack}>
         ← Projects
       </button>
       <div className="mb-4 flex flex-wrap items-center gap-3">
@@ -136,7 +136,7 @@ export default function ProjectTasks(props: Props) {
           <button
             key={option}
             type="button"
-            className={`rounded-md px-3 py-1 text-sm ${view === option ? "bg-blue-100 font-medium" : "hover:bg-gray-100"}`}
+            className={`rounded-md px-3 py-1 text-sm ${view === option ? "bg-accent-100 font-medium" : "hover:bg-gray-100"}`}
             aria-pressed={view === option}
             onClick={() => chooseView(option)}
           >

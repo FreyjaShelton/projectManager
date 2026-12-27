@@ -1,4 +1,4 @@
-# Project Manager
+# Hive
 
 A project management app in the realm of Asana and Jira, for planning work, tracking tasks and seeing progress.
 

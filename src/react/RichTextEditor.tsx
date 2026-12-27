@@ -136,13 +136,13 @@ export default function RichTextEditor({ label, value, onChange, className = "",
       <span id={labelId} className="font-medium" onClick={() => editor?.commands.focus()}>
         {label}
       </span>
-      <div className="mt-1 overflow-hidden rounded-md border border-gray-300 bg-gray-50 focus-within:border-blue-500">
+      <div className="mt-1 overflow-hidden rounded-md border border-gray-300 bg-gray-50 focus-within:border-accent-500">
         <div role="toolbar" aria-label={`${label} formatting`} className="flex flex-wrap gap-1 border-b border-gray-200 p-1">
           {TOOLS.map(([text, name, , , run], i) => (
             <button
               key={name}
               type="button"
-              className={`min-w-8 rounded-md px-2 py-1 ${active?.[i] ? "bg-blue-100" : "text-gray-600 hover:bg-gray-100"}`}
+              className={`min-w-8 rounded-md px-2 py-1 ${active?.[i] ? "bg-accent-100" : "text-gray-600 hover:bg-gray-100"}`}
               aria-label={name}
               aria-pressed={active?.[i] ?? false}
               title={name}

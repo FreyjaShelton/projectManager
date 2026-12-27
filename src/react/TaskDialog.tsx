@@ -265,7 +265,7 @@ export default function TaskDialog(props: Props) {
                 </label>
               )}
               <button
-                className="rounded-md bg-blue-600 px-4 py-2 text-white hover:bg-blue-700 disabled:opacity-50"
+                className="rounded-md bg-accent-400 px-4 py-2 text-gray-50 hover:bg-accent-300 disabled:opacity-50"
                 disabled={saving || !fields.title.trim()}
               >
                 {submitLabel}

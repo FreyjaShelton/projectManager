@@ -1,20 +1,23 @@
 @import "tailwindcss";
 
-/* Dark theme. The grays run the other way round from Tailwind's: low numbers are
+/* Hive: a dark theme with a honey accent. The grays run the other way round from Tailwind's: low numbers are
    dark backgrounds and high numbers are light text. */
 @theme {
-  --color-gray-50: #171a21;
-  --color-gray-100: #222631;
-  --color-gray-200: #2a2f3b;
-  --color-gray-300: #3a4150;
-  --color-gray-400: #6f7889;
-  --color-gray-500: #969eae;
-  --color-gray-600: #b8bfcc;
-  --color-gray-900: #f3f4f6;
+  --color-gray-50: #1c1914;
+  --color-gray-100: #272219;
+  --color-gray-200: #302a1f;
+  --color-gray-300: #453c2b;
+  --color-gray-400: #7d7360;
+  --color-gray-500: #a39a87;
+  --color-gray-600: #c4bcaa;
+  --color-gray-900: #f6f3ec;
 
-  /* Tinted backgrounds, and the text on priority badges. */
-  --color-blue-50: #172238;
-  --color-blue-100: #1e3356;
+  /* The honey accent, tinted backgrounds, and the text on priority badges. */
+  --color-accent-50: #2a2210;
+  --color-accent-100: #43340f;
+  --color-accent-300: #fcd462;
+  --color-accent-400: #f5b82e;
+  --color-accent-500: #e5a50f;
   --color-red-50: #331a1f;
   --color-red-100: #4a1d24;
   --color-red-800: #fecaca;
@@ -29,7 +32,7 @@
 
   body,
   dialog {
-    background-color: #0f1115;
+    background-color: #12100d;
     color: var(--color-gray-900);
   }
 
@@ -45,7 +48,7 @@
   }
 
   :focus-visible {
-    outline: 2px solid var(--color-blue-500);
+    outline: 2px solid var(--color-accent-500);
     outline-offset: 1px;
   }
 }
@@ -116,11 +119,11 @@
   }
 
   img.ProseMirror-selectednode {
-    outline: 2px solid var(--color-blue-500);
+    outline: 2px solid var(--color-accent-500);
   }
 
   a {
-    color: var(--color-blue-400);
+    color: var(--color-accent-400);
     text-decoration: underline;
   }
 }

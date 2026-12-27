@@ -50,7 +50,7 @@ export default function TaskPage({ project, number, loading, onBack }: Props) {
 
   return (
     <>
-      <button type="button" className="mb-3 -ml-2 rounded-md px-2 py-1 text-blue-400 hover:bg-gray-100" onClick={() => onBack(project)}>
+      <button type="button" className="mb-3 -ml-2 rounded-md px-2 py-1 text-accent-400 hover:bg-gray-100" onClick={() => onBack(project)}>
         ← {project.name}
       </button>
       <TaskDialog

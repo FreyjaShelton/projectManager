@@ -13,3 +13,5 @@ Don't test every change. Make the change and report it, saying that it hasn't be
 ## Start the dev server in each new chat
 
 At the start of every new chat, start the dev server (the configuration in `.claude/launch.json`).
+
+Check that it actually started before saying so (`preview_logs`, or look at the page). If `vite` is not recognized, the dependencies are not installed: run `npm ci`, then `npm run db:migrate`.

@@ -70,7 +70,7 @@ export default function TaskFilters({ filters, onChange, showStatus }: Props) {
       </select>
 
       {isFiltering(filters) && (
-        <button type="button" className="rounded-md px-2 py-1 text-sm text-blue-400 hover:bg-blue-50" onClick={() => onChange(NO_FILTERS)}>
+        <button type="button" className="rounded-md px-2 py-1 text-sm text-accent-400 hover:bg-accent-50" onClick={() => onChange(NO_FILTERS)}>
           Clear filters
         </button>
       )}
