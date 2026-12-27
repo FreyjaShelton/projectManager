@@ -6,9 +6,48 @@ A project management app in the realm of Asana and Jira, for planning work, trac
 
 Live at https://project-manager.freyjashelton.workers.dev and invite only: you need to be on the list to sign in (see [Signing in with Google](#signing-in-with-google)).
 
-You can add, rename and delete projects and their tasks, and set each task to To do, In progress or Done. Deleting a project also deletes its tasks. Each project has a key, such as JAP (rename or delete a project, or change its key, from the three-dot menu that appears when you hover over it), and its tasks are numbered in the order they are created (JAP-1, JAP-2...). A deleted task's number is not used again. Tasks can be shown as a table (name with its key, priority, due date, status, created and updated) or as a board, where you drag a card by its title to another column. Each task also has a priority (Low, Medium or High), an optional due date and a description. Descriptions, in tasks and templates, have a formatting toolbar and are saved as Markdown. You can paste or drop images into them; these are kept in the database, and large ones are shrunk. Opening a task also shows its comments underneath, newest first or oldest first, where you can add and delete them. In a description or comment, `#` before a task's identifier, such as `#WEB-6`, links to that task. Typing `#` offers a list of tasks in the same project to pick from (in a template, which has no project, tasks from all of them). The search box at the top finds tasks in all projects, and **Create task** next to it opens a pop-up where you choose the project and fill these in; tick **Create another** to keep it open for the next task. A task can have subtasks, added from its pop-up or page; they are tasks with their own identifiers, and are deleted with their parent. Templates fill in a title, description and priority: save one with **Save as template** in that pop-up, then pick it from the **Template** list, where **Edit template** opens it on its own page. Projects and templates are listed in a sidebar, which the **☰** button hides or shows. Click the **Projects** or **Templates** heading to collapse that list. To use a template on a task that already exists, open the task and pick it from **Apply template**, then save: a title ending in a colon goes in front of the task's title, the description goes above the task's own with a line between, and the priority is replaced. Picking another before saving takes the first one out. Pick a template there to edit or delete it, or **+ New template** to create one. Clicking a task opens the same pop-up to change or delete it. **Open as page** in that pop-up shows the task on a page of its own. The address shows what is open, such as `#project/WEB` or `#task/WEB-6`. New projects are added with **+ New project** under the list of projects. Unfinished tasks past their due date are marked overdue. A project's tasks can be filtered by search text (identifiers, titles and descriptions), status, priority and due date. Click a column header in the table to sort by it, and again to reverse the order. The **Sort by** menu does the same, covering when a task was added or last updated, title, due date, priority or status.
+Everyone invited sees and can change the same projects, tasks and templates.
 
-It is for its owner and the people they invite, who sign in with Google. Everyone sees and can change the same projects, tasks and templates.
+### Projects
+
+- Add, rename and delete projects. Deleting a project also deletes its tasks.
+- Each project has a key, such as `JAP`. Rename or delete a project, or change its key, from the three-dot menu that appears when you hover over it.
+- New projects are added with **+ New project** under the list of projects.
+
+### Tasks
+
+- Each task has a status (To do, In progress or Done), a priority (Low, Medium or High), an optional due date and a description.
+- Tasks are numbered in the order they are created (`JAP-1`, `JAP-2`...). A deleted task's number is not used again.
+- **Create task**, next to the search box, opens a pop-up where you choose the project and fill in the task. Tick **Create another** to keep it open for the next one.
+- Clicking a task opens the same pop-up to change or delete it. **Open as page** shows the task on a page of its own.
+- A task can have subtasks, added from its pop-up or page. They are tasks with their own identifiers, and are deleted with their parent.
+- Unfinished tasks past their due date are marked overdue.
+
+### Views, search and sorting
+
+- Tasks can be shown as a table (name with its key, priority, due date, status, created and updated) or as a board, where you drag a card by its title to another column.
+- The search box at the top finds tasks in all projects.
+- A project's tasks can be filtered by search text (identifiers, titles and descriptions), status, priority and due date.
+- Click a column header in the table to sort by it, and again to reverse the order. The **Sort by** menu does the same, covering when a task was added or last updated, title, due date, priority or status.
+
+### Descriptions and comments
+
+- Descriptions, in tasks and templates, have a formatting toolbar and are saved as Markdown.
+- You can paste or drop images into descriptions. These are kept in the database, and large ones are shrunk.
+- Opening a task shows its comments underneath, newest first or oldest first, where you can add and delete them.
+- In a description or comment, `#` before a task's identifier, such as `#WEB-6`, links to that task. Typing `#` offers a list of tasks in the same project to pick from (in a template, which has no project, tasks from all of them).
+
+### Templates
+
+- Templates fill in a title, description and priority.
+- Save one with **Save as template** in the task pop-up, then pick it from the **Template** list, where **Edit template** opens it on its own page.
+- To use a template on a task that already exists, open the task, pick it from **Apply template**, then save. A title ending in a colon goes in front of the task's title, the description goes above the task's own with a line between, and the priority is replaced. Picking another before saving takes the first one out.
+- In the sidebar, pick a template to edit or delete it, or **+ New template** to create one.
+
+### Sidebar and addresses
+
+- Projects and templates are listed in a sidebar, which the **☰** button hides or shows. Click the **Projects** or **Templates** heading to collapse that list.
+- The address shows what is open, such as `#project/WEB` or `#task/WEB-6`.
 
 ## Tech stack
 
