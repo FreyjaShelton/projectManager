@@ -11,7 +11,7 @@ export default function UserMenu() {
 
   useEffect(() => {
     fetch("/cdn-cgi/access/get-identity")
-      .then((response) => (response.ok ? response.json() : null))
+      .then((response) => (response.ok ? (response.json() as Promise<User>) : null))
       .then((identity: User | null) => setUser(identity?.email ? identity : null))
       .catch(() => setUser(null)); // locally, the app's own page comes back instead
   }, []);
