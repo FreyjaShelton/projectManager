@@ -6,7 +6,7 @@ A project management app in the realm of Asana and Jira, for planning work, trac
 
 Just getting started. The app runs locally. You can add, rename and delete projects and their tasks, and set each task to To do, In progress or Done. Deleting a project also deletes its tasks. Each project has a key, such as JAP (rename or delete a project, or change its key, from the three-dot menu that appears when you hover over it), and its tasks are numbered in the order they are created (JAP-1, JAP-2...). A deleted task's number is not used again. Tasks can be shown as a table (name with its key, priority, due date, status, created and updated) or as a board, where you drag a card by its title to another column. Each task also has a priority (Low, Medium or High), an optional due date and a description. Descriptions, in tasks and templates, have a formatting toolbar and are saved as Markdown. You can paste or drop images into them; these are kept in the database, and large ones are shrunk. Opening a task also shows its comments underneath, newest first or oldest first, where you can add and delete them. In a description or comment, `#` before a task's identifier, such as `#WEB-6`, links to that task. Typing `#` offers a list of tasks in the same project to pick from (in a template, which has no project, tasks from all of them). The search box at the top finds tasks in all projects, and **Create task** next to it opens a pop-up where you choose the project and fill these in; tick **Create another** to keep it open for the next task. A task can have subtasks, added from its pop-up or page; they are tasks with their own identifiers, and are deleted with their parent. Templates fill in a title, description and priority: save one with **Save as template** in that pop-up, then pick it from the **Template** list, where **Edit template** opens it on its own page. Projects and templates are listed in a sidebar, which the **☰** button hides or shows. Click the **Projects** or **Templates** heading to collapse that list. To use a template on a task that already exists, open the task and pick it from **Apply template**, then save: a title ending in a colon goes in front of the task's title, the description goes above the task's own with a line between, and the priority is replaced. Picking another before saving takes the first one out. Pick a template there to edit or delete it, or **+ New template** to create one. Clicking a task opens the same pop-up to change or delete it. **Open as page** in that pop-up shows the task on a page of its own. The address shows what is open, such as `#project/WEB` or `#task/WEB-6`. New projects are added with **+ New project** under the list of projects. Unfinished tasks past their due date are marked overdue. A project's tasks can be filtered by search text (identifiers, titles and descriptions), status, priority and due date. Click a column header in the table to sort by it, and again to reverse the order. The **Sort by** menu does the same, covering when a task was added or last updated, title, due date, priority or status. The rest of the feature scope is still to be decided.
 
-This is a personal app: no one else is expected to use it.
+It is for its owner and the people they invite, who sign in with Google. Everyone sees and can change the same projects, tasks and templates.
 
 ## Tech stack
 
@@ -22,7 +22,7 @@ Chosen to fit within Cloudflare's free tier.
 | API | Hono on Cloudflare Workers |
 | Database | Cloudflare D1 (SQLite) |
 | Data access | Drizzle |
-| Login | Cloudflare Access, limited to the owner's email |
+| Login | Cloudflare Access with Google, limited to invited emails |
 | Testing | Vitest and Playwright |
 
 Local development uses Wrangler, which runs a local copy of D1, so no Cloudflare account is needed until deployment.
@@ -85,6 +85,22 @@ The live database starts empty. Projects and tasks in the local database are not
 ### Or, without using the computer
 
 Cloudflare can deploy from the GitHub repo instead. Create the D1 database (`project-manager`) in the dashboard and put its ID in `wrangler.jsonc`, then push. Under Workers & Pages, import the repo with the build command `npm run build` and the deploy command `npx wrangler d1 migrations apply DB --remote && npx wrangler deploy`. If the deploy is not allowed to update the database, change its permissions. Then continue from step 6 above, pushing the change in step 7.
+
+## Signing in with Google
+
+Cloudflare Access handles the sign-in, so the app has no code for it. All of this is done in dashboards. Your team name is under **Zero Trust > Settings**.
+
+1. In the [Google Cloud console](https://console.cloud.google.com/), create a project. Under **APIs & Services > Credentials**, configure the consent screen with the **External** audience. While it is in testing, add each person as a test user, or publish it.
+2. Create an OAuth client of type **Web application**, with:
+   - Authorized JavaScript origin: `https://<team-name>.cloudflareaccess.com`
+   - Authorized redirect URI: `https://<team-name>.cloudflareaccess.com/cdn-cgi/access/callback`
+3. In the Cloudflare dashboard, under **Zero Trust > Integrations > Identity providers**, add **Google** with that client's ID and secret, then press **Test**.
+4. Open the Access application for this Worker. Change its policy to **Allow**, with an **Include** rule using the **Emails** selector, and list your own address and each person you invite. Don't include **Everyone**.
+5. Open the app in a private window and check that Google sign-in works, and that an address not on the list is refused.
+
+The round button at the right of the header shows who is signed in and has **Sign out**. It only works on the deployed site. Signing out ends the Cloudflare session, not the Google one.
+
+To invite or remove someone later, edit that list. Anyone on it can change and delete everything.
 
 ## Ideas for core features
 

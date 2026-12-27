@@ -13,6 +13,7 @@ import TaskPage from "./TaskPage";
 import { isUnchanged, toFields } from "./taskEdits";
 import TaskSearch from "./TaskSearch";
 import TemplatesPage from "./TemplatesPage";
+import UserMenu from "./UserMenu";
 
 const NEW_TASK: TaskFields = { title: "", status: "todo", description: "", priority: "medium", dueDate: null };
 
@@ -237,6 +238,7 @@ export default function App() {
         >
           Create task
         </button>
+        <UserMenu />
       </header>
 
       {error && <p className="px-6 pt-4 text-red-400">{error}</p>}
